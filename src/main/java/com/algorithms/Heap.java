@@ -1,8 +1,11 @@
 package com.algorithms;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 public class Heap {
     //Top K frequent element
@@ -79,8 +82,58 @@ public class Heap {
         return answer;
     }
     
-    // public ListNode mergeKLists(ListNode[] lists) {
+    public int nthUglyNumber(int n) {
+
+        //min heap by default
+        PriorityQueue<Long> pq = new PriorityQueue<>();
+        //Set to avoid duplicated numbers
+        Set<Long> seen = new HashSet<>();
+
+        //Insert the first ugly number
+        pq.offer(1L);
+        seen.add(1L);
+
+        //Variable to save the result
+        long ugly = 1;
+
+        //Execute this from 0 to nth ugly number
+        for(int i = 0; i < n; i++){
+
+            //This will allways cut the shortest number
+            ugly = pq.poll();
+
+            //If x is ugly then next2, 3 and 5 would also be
+            long next2 = ugly * 2;
+            long next3 = ugly * 3;
+            long next5 = ugly * 5;
+
+            //If the number doesnt exists, then will be added            
+            if(seen.add(next2)) pq.offer(next2);
+            if(seen.add(next3)) pq.offer(next3);
+            if(seen.add(next5)) pq.offer(next5);
+        }
+        //Return the last number of the queue we extracted
+        return (int) ugly;
+    }
+
+    public int minMeetingRooms(int[][] intervals){
+        if(intervals.length == 0) return 0;
         
-    // }
+        PriorityQueue<Integer> pq = new PriorityQueue<>();    
+        pq.offer(intervals[0][1]);
+        Arrays.sort(intervals, (a,b) -> a[0]-b[0]);
+        for (int i = 1; i < intervals.length; i++) {
+            int start = intervals[i][0];
+            int end = intervals[i][1];
+
+            if(start >= pq.peek()){
+                pq.poll();
+            }
+
+            pq.offer(end);
+        }
+        return pq.size();
+        
+    }
 }
 
